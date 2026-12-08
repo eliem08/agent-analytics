@@ -27,5 +27,23 @@
   "payload": {
    "days": 7
   }
+ },
+ {
+  "op": "report",
+  "payload": {
+   "logfile": {
+    "name": "cloudflare.ndjson",
+    "content": "{\"ClientIP\": \"203.0.113.7\", \"ClientRequestMethod\": \"GET\", \"ClientRequestPath\": \"/pricing\", \"ClientRequestUserAgent\": \"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)\", \"EdgeResponseStatus\": 200, \"EdgeResponseBytes\": 18234, \"EdgeStartTimestamp\": \"2026-11-20T09:12:03Z\"}\n{\"ClientIP\": \"198.51.100.4\", \"ClientRequestMethod\": \"GET\", \"ClientRequestPath\": \"/llms.txt\", \"ClientRequestUserAgent\": \"Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)\", \"EdgeResponseStatus\": 200, \"EdgeResponseBytes\": 2210, \"EdgeStartTimestamp\": \"2026-11-20T09:12:09Z\"}\n{\"ClientIP\": \"198.51.100.4\", \"ClientRequestMethod\": \"GET\", \"ClientRequestPath\": \"/docs/old\", \"ClientRequestUserAgent\": \"Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)\", \"EdgeResponseStatus\": 404, \"EdgeResponseBytes\": 512, \"EdgeStartTimestamp\": \"2026-11-20T09:12:10Z\"}\n{\"ClientIP\": \"192.0.2.50\", \"ClientRequestMethod\": \"GET\", \"ClientRequestPath\": \"/\", \"ClientRequestUserAgent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36\", \"EdgeResponseStatus\": 200, \"EdgeResponseBytes\": 40210, \"EdgeStartTimestamp\": \"2026-11-20T09:13:00Z\"}\n"
+   }
+  }
+ },
+ {
+  "op": "report",
+  "payload": {
+   "logfile": {
+    "name": "vercel.ndjson",
+    "content": "{\"id\": \"1\", \"source\": \"edge\", \"timestamp\": 1763629923000, \"statusCode\": 200, \"proxy\": {\"timestamp\": 1763629923000, \"method\": \"GET\", \"host\": \"example.com\", \"path\": \"/blog/agents\", \"userAgent\": [\"Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)\"], \"statusCode\": 200, \"clientIp\": \"203.0.113.9\"}}\n{\"id\": \"2\", \"source\": \"edge\", \"timestamp\": 1763629925000, \"statusCode\": 200, \"proxy\": {\"timestamp\": 1763629925000, \"method\": \"GET\", \"host\": \"example.com\", \"path\": \"/\", \"userAgent\": [\"Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 Safari/605.1.15\"], \"statusCode\": 200, \"clientIp\": \"192.0.2.77\"}}\n"
+   }
+  }
  }
 ]

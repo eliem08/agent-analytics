@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 from collections import Counter
 from dataclasses import dataclass, field
@@ -79,7 +80,67 @@ class Hit:
     ua: str
 
 
+def _first(d: dict, *keys):
+    for k in keys:
+        v = d.get(k)
+        if v not in (None, ""):
+            return v
+    return None
+
+
+def _from_json(d: dict) -> Hit | None:
+    """One JSON log record: Cloudflare Logpush (http_requests), a Vercel log drain, or generic field names."""
+    proxy = d.get("proxy") if isinstance(d.get("proxy"), dict) else None
+    if proxy is not None:  # Vercel: the request is under "proxy"; userAgent is a list of strings
+        ua = proxy.get("userAgent")
+        ua = " ".join(ua) if isinstance(ua, list) else ua
+        src = {
+            "ip": proxy.get("clientIp"),
+            "ua": ua,
+            "path": proxy.get("path"),
+            "method": proxy.get("method"),
+            "status": proxy.get("statusCode") or d.get("statusCode"),
+            "bytes": None,
+            "time": proxy.get("timestamp") or d.get("timestamp"),
+        }
+    else:
+        src = {
+            "ip": _first(d, "ClientIP", "ip", "client_ip", "remote_addr", "clientIp"),
+            "ua": _first(d, "ClientRequestUserAgent", "user_agent", "http_user_agent", "userAgent", "ua"),
+            "path": _first(d, "ClientRequestPath", "ClientRequestURI", "path", "request_uri", "uri", "url"),
+            "method": _first(d, "ClientRequestMethod", "method", "request_method"),
+            "status": _first(d, "EdgeResponseStatus", "status", "status_code", "statusCode"),
+            "bytes": _first(d, "EdgeResponseBytes", "bytes", "body_bytes_sent", "size", "response_bytes"),
+            "time": _first(d, "EdgeStartTimestamp", "time", "timestamp", "@timestamp", "time_local"),
+        }
+    if not src["path"] or src["status"] in (None, ""):
+        return None
+    try:
+        status = int(src["status"])
+        size = int(src["bytes"] or 0)
+    except (TypeError, ValueError):
+        return None
+    path = str(src["path"])
+    if path.startswith(("http://", "https://")):  # a full URL: keep the path part
+        path = "/" + path.split("://", 1)[1].partition("/")[2]
+    return Hit(
+        str(src["ip"] or "?"),
+        str(src["time"] or ""),
+        str(src["method"] or "GET"),
+        path,
+        status,
+        size,
+        str(src["ua"] or ""),
+    )
+
+
 def parse_line(line: str) -> Hit | None:
+    if line.lstrip().startswith("{"):
+        try:
+            d = json.loads(line)
+        except ValueError:
+            return None
+        return _from_json(d) if isinstance(d, dict) else None
     m = LOG_RE.match(line)
     if not m:
         return None

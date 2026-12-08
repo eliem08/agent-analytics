@@ -7,6 +7,7 @@ import sys
 
 from .core import AGENTS, analyze
 from .live import lines_since, ship
+from .report_html import render
 
 
 def build_parser():
@@ -15,11 +16,13 @@ def build_parser():
     r = sub.add_parser("report")
     r.add_argument("logfile", help="access log path, or - for stdin")
     r.add_argument("--json", action="store_true")
+    r.add_argument("--out", help="also write a one-file HTML report here")
     sub.add_parser("agents")
     lr = sub.add_parser("live-report", help="report over the lines streamed in to the hosted /ingest endpoint")
     lr.add_argument("--days", type=int, default=7, help="how many recent days (UTC) to include")
     lr.add_argument("--store", default="ingest", help="the ingest folder (the hosted server pins its own)")
     lr.add_argument("--json", action="store_true")
+    lr.add_argument("--out", help="also write a one-file HTML report here")
     sh = sub.add_parser("ship", help="stream a server's access log to the hosted /ingest endpoint")
     sh.add_argument("logfile")
     sh.add_argument("--url", required=True, help="the hosted agent-analytics address, e.g. https://aa.example.com")
@@ -60,6 +63,12 @@ def _run(argv=None):
     else:
         with open(a.logfile, encoding="utf-8", errors="replace") as fh:
             rep = analyze(fh)
+    if a.out:
+        title = f"AI agent traffic, last {a.days} day(s)" if a.cmd == "live-report" else "AI agent traffic"
+        with open(a.out, "w", encoding="utf-8") as fh:
+            fh.write(render(rep, title))
+        if not a.json:
+            print(f"wrote {a.out}")
     if a.json:
         print(json.dumps(rep, indent=2))
         return 0

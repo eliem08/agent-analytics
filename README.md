@@ -9,7 +9,7 @@
 
 **The problem:** AI crawlers and assistant browsers now read your site, but normal analytics lumps them in with bots or misses them entirely.
 
-**What you get:** Feed in your access logs and get every AI agent identified by operator and intent, the pages they fetch, the errors they hit and whether they read llms.txt, from uploaded logs or a live feed your servers stream in.
+**What you get:** Feed in your access logs and get every AI agent identified by operator and intent, the pages they fetch, the errors they hit and whether they read llms.txt, from uploaded logs or a live feed your servers stream in; reads nginx, Apache, Cloudflare and Vercel logs and writes a client-ready HTML report.
 
 ## Quickstart
 
@@ -93,6 +93,24 @@ pip install -e .
 agent-analytics report /var/log/nginx/access.log
 agent-analytics report access.log --json > agents.json
 agent-analytics agents          # list the signature catalogue
+```
+
+## Log formats and the HTML report
+
+- **Formats read:** the combined access-log format (nginx, Apache, Caddy's common format) and JSON lines:
+  - Cloudflare Logpush HTTP requests (`ClientRequestUserAgent`, `ClientRequestPath`, `EdgeResponseStatus` and so
+    on);
+  - Vercel log drains (the request under `proxy`, `userAgent` as a list);
+  - generic names (`remote_addr`, `http_user_agent`, `request_uri`, `status`, `body_bytes_sent`).
+- **Mixing:** formats can be mixed in one file or one live feed. Lines in no recognised format are counted and
+  skipped.
+- **HTML report:** `--out report.html` on `report` or `live-report` writes a one-file report (totals, why agents
+  came, likely impostors, and each agent's pages, errors and robots/llms.txt reads) to send to a client or open
+  offline. It has no JavaScript, and every value from the logs is escaped.
+
+```bash
+agent-analytics report examples/cloudflare.ndjson --out agents.html
+agent-analytics live-report --days 30 --out agents.html
 ```
 
 ## Live feed
